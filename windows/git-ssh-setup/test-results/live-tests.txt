@@ -1,0 +1,9 @@
+50791a2d8673051bbc52bf25de14ce847caeacb9	HEAD
+50791a2d8673051bbc52bf25de14ce847caeacb9	refs/heads/main
+Already up to date.
+PASS live gitea auth + ls-remote + clone + identity + fsck + pull + cleanup
+8f70088eb3559ea474c4763bdf24c5a5b4b9a13c	HEAD
+8f70088eb3559ea474c4763bdf24c5a5b4b9a13c	refs/heads/main
+Already up to date.
+PASS live github auth + ls-remote + clone + identity + fsck + pull + cleanup
+RESULT live passed=2 failed=0

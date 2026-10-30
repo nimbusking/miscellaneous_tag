@@ -1,0 +1,36 @@
+PASS syntax setup-git-ssh.sh
+PASS syntax git-platform-clone.sh
+PASS syntax common.sh
+PASS syntax cases.sh
+PASS syntax run-tests.sh
+PASS syntax run-live-tests.sh
+PASS url_mapping
+PASS invalid_urls
+PASS quoting
+PASS empty_passphrase
+PASS encrypted_key
+PASS mode_two
+PASS no_overwrite
+PASS profile_data
+PASS alias_preservation
+PASS effective_config
+PASS tilde_include
+PASS config_lock
+PASS github_auth
+PASS auth_failure
+PASS clone_roundtrip
+PASS clone_failure_cleanup
+PASS empty_repo
+PASS cleanup_guard
+PASS helper_clone
+PASS helper_reject_target
+PASS menu_exit
+PASS main_gitea
+PASS main_github
+PASS auth_retry
+PASS repo_retry
+PASS cancel_after_key
+PASS repeated_setup
+PASS eof_exit
+
+RESULT total=34 passed=34 failed=0

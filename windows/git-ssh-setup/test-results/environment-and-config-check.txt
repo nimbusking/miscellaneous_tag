@@ -1,0 +1,10 @@
+2026-10-30 23:50:31 +0800
+GNU bash, version 5.3.15(2)-release (x86_64-pc-cygwin)
+git version 2.56.0.windows.4
+OpenSSH_10.6p1, OpenSSL 3.5.9 29 Sep 2026
+PASS original SSH config byte-for-byte unchanged
+PASS originally absent global Git config files remain absent
+7e2aceefba58e8ff166141d83f517eb20c8757e6647d001882113d13e85ec75c *work/original-config-backup-20261030-234004/.ssh/config
+7e2aceefba58e8ff166141d83f517eb20c8757e6647d001882113d13e85ec75c */c/Users/kemiv/.ssh/config
+7e2aceefba58e8ff166141d83f517eb20c8757e6647d001882113d13e85ec75c *outputs/git-ssh-config-backup/ssh-config.before-validation
+BACKUP work/original-config-backup-20261030-234004
