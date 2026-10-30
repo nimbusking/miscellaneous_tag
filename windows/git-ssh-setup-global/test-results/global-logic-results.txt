@@ -1,0 +1,51 @@
+PASS syntax git-identity-migrate.sh
+PASS syntax git-identity-status.sh
+PASS syntax git-platform-clone.sh
+PASS syntax setup-git-ssh.sh
+PASS syntax common.sh
+PASS syntax global.sh
+PASS syntax global-cases.sh
+PASS syntax run-global-tests.sh
+PASS syntax run-live-global.sh
+PASS syntax run-tests.sh
+PASS url_validation
+PASS quoting
+PASS empty_key
+PASS encrypted_key
+PASS mode_two
+PASS two_platforms
+PASS url_forms
+PASS no_fallback
+PASS inherited_fallback
+PASS rollback
+PASS platform_update
+PASS local_override
+PASS migrate_single
+PASS migrate_skip
+PASS migrate_custom_ssh
+PASS multi_remote
+PASS scan_scope
+PASS migrate_lock
+PASS ordinary_clone
+PASS clone_helper
+PASS push_roundtrip
+PASS push_reject
+PASS existing_branch
+PASS readme_cases
+PASS safe_cleanup
+PASS menu_exit
+PASS main_gitea
+PASS main_github
+PASS main_failure_rollback
+PASS cmd_commit
+PASS status_command
+PASS existing_include_order
+PASS custom_global_ssh
+PASS environment_override
+PASS alias_history
+PASS empty_remote
+PASS multiple_readme
+PASS cancel_before_activation
+PASS bootstrap_transport
+PASS original_ssh_preserved
+RESULT total=50 passed=50 failed=0

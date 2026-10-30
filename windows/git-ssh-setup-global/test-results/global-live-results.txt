@@ -1,0 +1,51 @@
+配置事务完成，原配置备份：/tmp/git-global-live.ZvNpQn4x/state/backups/transaction-20261031-013831.KOdhM0wB
+配置事务完成，原配置备份：/tmp/git-global-live.ZvNpQn4x/state/backups/transaction-20261031-013838.nqBXYU8k
+Hi there, nimbusking! You've successfully authenticated with the key named local_labtop, but Gitea does not provide shell access.
+If this is unexpected, please log in with password and setup Gitea under another user.
+临时 clone：/tmp/git-ssh-verify.Xu1VkAr8/repo
+Cloning into 'C:/Users/kemiv/AppData/Local/Temp/git-ssh-verify.Xu1VkAr8/repo'...
+Already up to date.
+将真实 commit/push 到新分支并保留：verification/git-global-identity-gitea-20261031-013846-15603
+Switched to a new branch 'verification/git-global-identity-gitea-20261031-013846-15603'
+[verification/git-global-identity-gitea-20261031-013846-15603 dd43e0d] test: verify gitea Git SSH commit and push
+ 1 file changed, 1 insertion(+)
+remote: 
+remote: Create a new pull request for 'verification/git-global-identity-gitea-20261031-013846-15603':        
+remote:   http://192.168.51.51:3000/nimbusking/omni-data-center-ui/pulls/new/verification/git-global-identity-gitea-20261031-013846-15603        
+remote: 
+remote: . Processing 1 references        
+remote: Processed 1 references in total        
+To ssh://192.168.51.51:2222/nimbusking/omni-data-center-ui.git
+*	HEAD:refs/heads/verification/git-global-identity-gitea-20261031-013846-15603	[new branch]
+Done
+From ssh://192.168.51.51:2222/nimbusking/omni-data-center-ui
+ * [new branch]      verification/git-global-identity-gitea-20261031-013846-15603 -> verified-remote
+ * [new branch]      verification/git-global-identity-gitea-20261031-013846-15603 -> origin/verification/git-global-identity-gitea-20261031-013846-15603
+远端验证报告：/d/ProgramData/Codex/2026-10-30/kai/outputs/git-ssh-setup-global/tests/../test-results/live-push/gitea-global-live-11496-20261031-013852-22482.md
+临时 clone / commit / push / 远端核验通过，临时目录已删除；远端验证分支已保留。
+PASS global-live gitea ordinary-clone + global-origin + no-local-identity + commit + push + independent-fetch
+GLOBAL-EVIDENCE|gitea|ssh://git@192.168.51.51:2222/nimbusking/omni-data-center-ui.git|verification/git-global-identity-gitea-20261031-013846-15603|dd43e0d598822753a993c4f0802bac4ddc81a032|dd43e0d598822753a993c4f0802bac4ddc81a032|dd43e0d598822753a993c4f0802bac4ddc81a032|36ebd8d4804c58196ab096ab8a576a10f1787eeb|36ebd8d4804c58196ab096ab8a576a10f1787eeb|50791a2d8673051bbc52bf25de14ce847caeacb9|50791a2d8673051bbc52bf25de14ce847caeacb9|/d/ProgramData/Codex/2026-10-30/kai/outputs/git-ssh-setup-global/tests/../test-results/live-push/gitea-global-live-11496-20261031-013852-22482.md|file:C:/Users/kemiv/AppData/Local/Temp/git-global-live.ZvNpQn4x/state/identities/gitea-global-live-11496.gitconfig	nimbusking
+Hi nimbusking! You've successfully authenticated, but GitHub does not provide shell access.
+临时 clone：/tmp/git-ssh-verify.7D4jGCbc/repo
+Cloning into 'C:/Users/kemiv/AppData/Local/Temp/git-ssh-verify.7D4jGCbc/repo'...
+Already up to date.
+将真实 commit/push 到新分支并保留：verification/git-global-identity-github-20261031-013853-10655
+Switched to a new branch 'verification/git-global-identity-github-20261031-013853-10655'
+[verification/git-global-identity-github-20261031-013853-10655 5709faf] test: verify github Git SSH commit and push
+ 1 file changed, 1 insertion(+)
+remote: 
+remote: Create a pull request for 'verification/git-global-identity-github-20261031-013853-10655' on GitHub by visiting:        
+remote:      https://github.com/nimbusking/auto_voice_script/pull/new/verification/git-global-identity-github-20261031-013853-10655        
+remote: 
+To github.com:nimbusking/auto_voice_script.git
+*	HEAD:refs/heads/verification/git-global-identity-github-20261031-013853-10655	[new branch]
+Done
+From github.com:nimbusking/auto_voice_script
+ * [new branch]      verification/git-global-identity-github-20261031-013853-10655 -> verified-remote
+ * [new branch]      verification/git-global-identity-github-20261031-013853-10655 -> origin/verification/git-global-identity-github-20261031-013853-10655
+远端验证报告：/d/ProgramData/Codex/2026-10-30/kai/outputs/git-ssh-setup-global/tests/../test-results/live-push/github-global-live-11496-20261031-013935-22408.md
+临时 clone / commit / push / 远端核验通过，临时目录已删除；远端验证分支已保留。
+PASS global-live github ordinary-clone + global-origin + no-local-identity + commit + push + independent-fetch
+GLOBAL-EVIDENCE|github|git@github.com:nimbusking/auto_voice_script.git|verification/git-global-identity-github-20261031-013853-10655|5709fafa28fdad0f506f982e0a24529b434c518c|5709fafa28fdad0f506f982e0a24529b434c518c|5709fafa28fdad0f506f982e0a24529b434c518c|dd22ad1d4b9ed37f0fc782d7a22a4b4d34db8463|dd22ad1d4b9ed37f0fc782d7a22a4b4d34db8463|8f70088eb3559ea474c4763bdf24c5a5b4b9a13c|8f70088eb3559ea474c4763bdf24c5a5b4b9a13c|/d/ProgramData/Codex/2026-10-30/kai/outputs/git-ssh-setup-global/tests/../test-results/live-push/github-global-live-11496-20261031-013935-22408.md|file:C:/Users/kemiv/AppData/Local/Temp/git-global-live.ZvNpQn4x/state/identities/github-global-live-11496.gitconfig	nimbusking
+PASS global-live unmatched repository has no fallback identity
+RESULT global-live passed=2 failed=0

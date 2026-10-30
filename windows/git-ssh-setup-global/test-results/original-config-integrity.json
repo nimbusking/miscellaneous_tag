@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-10-30T17:40:40.137Z",
+  "backup": "outputs/git-ssh-config-backup/global-rewrite-20261031-011233",
+  "checks": [
+    {
+      "file": ".gitconfig",
+      "pass": true,
+      "sha256": "b5fcbc1cc2d508b999909c991dc03b012207c829bc6284ed4497bd0f58308f51"
+    },
+    {
+      "file": ".ssh/config",
+      "pass": true,
+      "sha256": "7e2aceefba58e8ff166141d83f517eb20c8757e6647d001882113d13e85ec75c"
+    },
+    {
+      "file": ".ssh/known_hosts",
+      "pass": true,
+      "sha256": "c464b0e8131586c87c6842eefaabbe23d26752017e864ff5ef1a005a9805f922"
+    }
+  ],
+  "xdgGitConfigStillAbsent": true
+}
