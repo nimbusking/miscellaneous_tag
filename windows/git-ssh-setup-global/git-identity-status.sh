@@ -9,6 +9,7 @@ if [[ -z $repo ]]; then ask '仓库目录' . || exit 0; repo=$REPLY; fi
 [[ $(git -C "$repo" rev-parse --is-inside-work-tree 2>/dev/null) == true ]] || { fail '不是 Git 工作区。'; exit 1; }
 resolve_repo_profile "$repo" || exit 1
 load_profile "$RESOLVED_ID" || exit 1
+msg "配置状态：$(profile_get status)；SSH 认证：$(profile_get authentication || printf 未记录)；可选验收：$(profile_get verification || printf 未记录)"
 msg "匹配配置：$ALIAS / $PLATFORM；期望身份：$COMMIT_NAME <$COMMIT_EMAIL>"
 git -C "$repo" config --show-scope --show-origin --get-regexp '^(user\.(name|email|useConfigOnly)|core\.sshCommand)$' || true
 verify_commit_identity "$repo" || exit 1

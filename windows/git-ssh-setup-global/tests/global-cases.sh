@@ -110,7 +110,8 @@ mode_two() {
     generate_key 2
 }
 two_platforms() {
-    gitea; github
+    if [[ ${TEST_REVERSE_ORDER:-no} == yes ]]; then github; gitea; else gitea; github; fi
+    rebuild_managed_rules
     new_repo "$CASE_ROOT/b" ssh://git@192.168.51.51:2222/owner/repo.git
     new_repo "$CASE_ROOT/a" git@github.com:owner/repo.git
     identity_is "$CASE_ROOT/a" 'Account A' a@example.invalid
@@ -326,16 +327,34 @@ main_github() {
     new_repo "$CASE_ROOT/future" https://github.com/o/r.git
     identity_is "$CASE_ROOT/future" 'Main A' a@example.invalid
 }
+main_skip() {
+    server
+    printf '1\n\n\n\nMain A\na@example.invalid\n1\n\ny\nq\n0\n' | TEST_AUTH_MODE=github bash "$APP_DIR/setup-git-ssh.sh" > "$CASE_ROOT/main.log" 2>&1
+    local files=("$GIT_SSH_SETUP_HOME"/profiles/*.conf)
+    eq "$(config_data "${files[0]}" --get setup.status)" ready
+    eq "$(config_data "${files[0]}" --get setup.verification)" not-run
+    [[ -f $GIT_SSH_SETUP_HOME/active/github.conf ]]
+    new_repo "$CASE_ROOT/future" https://github.com/o/r.git
+    identity_is "$CASE_ROOT/future" 'Main A' a@example.invalid
+}
+main_cancel() {
+    server
+    printf '1\n\n\n\nMain A\na@example.invalid\n1\n\ny\ngit@github.com:o/r.git\nq\n0\n' | TEST_AUTH_MODE=github bash "$APP_DIR/setup-git-ssh.sh" > "$CASE_ROOT/main.log" 2>&1
+    local files=("$GIT_SSH_SETUP_HOME"/profiles/*.conf)
+    eq "$(config_data "${files[0]}" --get setup.status)" ready
+    eq "$(config_data "${files[0]}" --get setup.verification)" not-run
+    [[ -f $GIT_SSH_SETUP_HOME/active/github.conf ]]
+}
 main_failure_rollback() {
     server; storage
     config_data "$GLOBAL_FILE" user.name Before; config_data "$GLOBAL_FILE" user.email before@example.invalid
     cp "$GLOBAL_FILE" "$CASE_ROOT/before"
     TEST_PUSH_FAIL=1
     printf '2\n\n\n\nMain B\nb@example.invalid\n\n1\n\ny\ngit@192.168.51.51:o/r.git\n\nq\n0\n' | bash "$APP_DIR/setup-git-ssh.sh" > "$CASE_ROOT/main.log" 2>&1
-    cmp "$GLOBAL_FILE" "$CASE_ROOT/before"
+    [[ -f $SETUP_ROOT/active/gitea.conf ]]
     local files=("$GIT_SSH_SETUP_HOME"/profiles/*.conf)
-    eq "$(config_data "${files[0]}" --get setup.status)" pending
-    [[ ! -e $SETUP_ROOT/active/gitea.conf ]]
+    eq "$(config_data "${files[0]}" --get setup.status)" ready
+    eq "$(config_data "${files[0]}" --get setup.verification)" failed
 }
 cmd_commit() {
     github; new_repo "$CASE_ROOT/cmd" https://github.com/o/r.git
@@ -440,6 +459,6 @@ original_ssh_preserved() {
 }
 
 case ${1:-} in
-    url_validation|quoting|empty_key|encrypted_key|mode_two|two_platforms|url_forms|no_fallback|inherited_fallback|rollback|platform_update|local_override|migrate_single|migrate_skip|migrate_custom_ssh|multi_remote|scan_scope|migrate_lock|ordinary_clone|clone_helper|push_roundtrip|push_reject|existing_branch|readme_cases|safe_cleanup|menu_exit|main_gitea|main_github|main_failure_rollback|cmd_commit|status_command|existing_include_order|custom_global_ssh|environment_override|alias_history|empty_remote|multiple_readme|cancel_before_activation|bootstrap_transport|original_ssh_preserved) "$1" ;;
+    url_validation|quoting|empty_key|encrypted_key|mode_two|two_platforms|url_forms|no_fallback|inherited_fallback|rollback|platform_update|local_override|migrate_single|migrate_skip|migrate_custom_ssh|multi_remote|scan_scope|migrate_lock|ordinary_clone|clone_helper|push_roundtrip|push_reject|existing_branch|readme_cases|safe_cleanup|menu_exit|main_gitea|main_github|main_skip|main_cancel|main_failure_rollback|cmd_commit|status_command|existing_include_order|custom_global_ssh|environment_override|alias_history|empty_remote|multiple_readme|cancel_before_activation|bootstrap_transport|original_ssh_preserved) "$1" ;;
     *) die 'unknown case' ;;
 esac

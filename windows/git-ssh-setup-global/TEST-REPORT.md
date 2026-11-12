@@ -71,3 +71,13 @@ Windows；Git Bash 5.3.15(2)-release；Git 2.56.0.windows.4；OpenSSH 10.6p1。�
 - 自动化测试覆盖上述环境与场景，不能保证任意 Git 版本、网络、系统策略或异常断电下均成功。严格失败时不标记 ready，并保留备份及报告。
 
 打包前核验源文件 LF、日志结论和证据一致性；交付 ZIP 另做 CRC、文件清单与解压字节对比。文件校验值见 SHA256SUMS；ZIP 的 SHA-256 在旁边的 `.sha256` 文件。
+
+2026-11-12：配置发布提前提交；写入验收状态单独记录。Git Bash 隔离回归运行中，已通过语法检查、two_platforms、rollback、platform_update。测试 inherited_fallback 的断言编辑错误已修复，尚需重跑确认。未执行本机 pending 迁移和真实网络验收。
+
+## 2026-11-12 配置发布分离复验
+
+完整隔离回归共 52 项：50 项通过，新增 main_skip/main_cancel 因测试变量 SETUP_ROOT 未初始化失败；修正为导出的 GIT_SSH_SETUP_HOME 后，两个用例及 main_failure_rollback 均重跑通过，语法检查通过。此前运行期间修改文件导致的结果不计入本次结论。未再次完整运行 52 项。
+
+真实只读验证：GitHub SSH 返回账号 nimbusking；GitHub auto_voice_script 的 HEAD 为 8f70088eb3559ea474c4763bdf24c5a5b4b9a13c，Gitea omni-data-center-ui 的 HEAD 为 d7bc12c04ed83cd67e10d890e2b3e7ada70cb61f；均通过普通 git ls-remote 获取。本次未创建远端提交或分支。
+
+限制：本机 GitHub 源状态仍为 pending，managed-ssh.conf 仍含临时规则；本次只读验证不代表源状态迁移完成。继续配置入口、全平台状态总览及本机持久迁移仍待实现。

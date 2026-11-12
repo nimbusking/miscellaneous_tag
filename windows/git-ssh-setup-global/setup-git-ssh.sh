@@ -43,13 +43,18 @@ configure_inner() {
     while ! test_auth; do ask '1=重试；其他=返回' 1 || return 0; [[ $REPLY == 1 ]] || return 0; done
     msg '接下来将备份全局 Git/SSH 配置，移除通用全局名字和邮箱，只为匹配平台启用身份。'
     msg '将更新该平台当前生效账号，保留旧密钥及明确使用旧别名的配置；没有匹配规则的仓库不得猜测身份。'
-    ask '输入 y 同意配置试运行，失败或取消会回滚' n || return 0
+    ask '输入 y 发布配置，发布失败会回滚' n || return 0
     [[ $REPLY == y || $REPLY == Y ]] || return 0
     CONFIG_LOCK="$SETUP_ROOT/.configure.lock"
     mkdir "$CONFIG_LOCK" 2>/dev/null || { CONFIG_LOCK=''; fail '另一配置进程或遗留配置锁存在，请检查。'; return 1; }
     activate_candidate || return 1
+    tx_snapshot "$PROFILE" || return 1
+    profile_set status ready && profile_set authentication passed && profile_set verification not-run || return 1
+    tx_commit || return 1
+    release_lock || return 1
+    msg "配置已保存并激活：$ALIAS；跳过或取消验收不会撤销配置。"
     while :; do
-        ask '用于真实提交/push 验收的 SSH 仓库地址（须有写权限）' || return 0; url=$REPLY
+        ask '用于真实提交/push 验收的 SSH 仓库地址（q 跳过；须有写权限）' || return 0; url=$REPLY
         map_repo_url "$url" || continue
         ask '新建并保留的验证分支' "verification/git-global-identity-$PLATFORM-$(date +%Y%m%d-%H%M%S)-$RANDOM" || return 0
         VERIFY_BRANCH=$REPLY
@@ -60,13 +65,14 @@ configure_inner() {
         if run_git ls-remote -- "$url" </dev/null && verify_clone; then
             profile_set verifiedurl "$url" && profile_set verifiedbranch "$LAST_PUSH_BRANCH" &&
                 profile_set verifiedcommit "$LAST_PUSH_COMMIT" && profile_set verificationreport "$LAST_PUSH_REPORT" &&
-                profile_set verifiedat "$(date '+%Y-%m-%d %H:%M:%S %z')" && profile_set status ready || return 1
-            tx_commit || return 1
+                profile_set verifiedat "$(date '+%Y-%m-%d %H:%M:%S %z')" && profile_set verification passed || return 1
+
             msg "完整配置完成：$ALIAS；以后可普通 git clone/commit，按远端自动使用此平台身份。"
             msg '已有仓库若有局部身份仍会覆盖规则，请用迁移菜单处理。'
             return 0
         fi
-        msg '未完成验证：可修正地址/权限后重试，q 返回并回滚本次配置。已推送的新分支不会自动删除。'
+        profile_set verification failed || return 1
+        msg '未完成验证：可修正地址/权限后重试，q 返回并保留已发布配置。已推送的新分支不会自动删除。'
         [[ -z $VERIFY_TEMP ]] || return 1
     done
 }
