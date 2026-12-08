@@ -61,6 +61,17 @@ ssh_path() {
     else printf '%s\n' "$1"; fi
 }
 
+# Windows OpenSSH reads the managed Include from %USERPROFILE%/.ssh/config.
+# Alternate HOME/SSH roots need the explicit -F bootstrap instead.
+windows_user_ssh() {
+    local root=${SYSTEMROOT:-${SystemRoot:-${WINDIR:-}}} profile=${USERPROFILE:-} native
+    [[ -n $root && -n $profile ]] || return 1
+    profile=${profile//\\//}
+    native="${root//\\//}/System32/OpenSSH/ssh.exe"
+    [[ -x $native && $HOME -ef $profile && $SSH_ROOT -ef "$profile/.ssh" ]] || return 1
+    ssh_path "$native"
+}
+
 profile_set() {
     # Native Windows Git otherwise rewrites POSIX-looking data values as paths.
     MSYS2_ARG_CONV_EXCL='*' git config --file "$(ssh_path "$PROFILE")" "setup.$1" "$2"
@@ -79,7 +90,9 @@ load_profile() {
     valid_host "$HOST" && valid_port "$PORT" && valid_user "$SSH_USER" && single_line "$COMMIT_NAME" && valid_email "$COMMIT_EMAIL" || { fail '配置字段无效。'; return 1; }
     [[ $PLATFORM == github || $PLATFORM == gitea ]] || return 1
     [[ $allow_pending == yes || $(profile_get status) == ready ]] || { fail '该配置尚未通过全部验证，请重新运行配置向导。'; return 1; }
-    SSH_BIN=$(command -v ssh) || return 1
+    WINDOWS_USER_SSH=$(windows_user_ssh) || WINDOWS_USER_SSH=''
+    if [[ -n $WINDOWS_USER_SSH ]]; then SSH_BIN=$WINDOWS_USER_SSH
+    else SSH_BIN=$(command -v ssh) || return 1; fi
     SSH_COMMAND="$(quote_sh "$(ssh_path "$SSH_BIN")") -F $(quote_sh "$(ssh_path "$PROFILE_SSH_CONFIG")")"
     IDENTITY_FILE="$SETUP_ROOT/identities/$ALIAS.gitconfig"
 }

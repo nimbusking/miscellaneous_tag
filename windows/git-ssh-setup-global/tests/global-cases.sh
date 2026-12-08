@@ -448,6 +448,22 @@ cancel_before_activation() {
 }
 bootstrap_transport() {
     server; gitea
+    local native="$CASE_ROOT/system/System32/OpenSSH/ssh.exe" userdir="$CASE_ROOT/user"
+    mkdir -p "$(dirname "$native")" "$userdir/.ssh"
+    touch "$native"; chmod +x "$native"
+    (
+        export SYSTEMROOT="$CASE_ROOT/system" USERPROFILE="$userdir" HOME="$userdir"
+        SSH_ROOT="$userdir/.ssh"
+        WINDOWS_USER_SSH=$(windows_user_ssh)
+        eq "$WINDOWS_USER_SSH" "$(ssh_path "$native")"
+        local desired
+        desired=$(bootstrap_ssh_command)
+        can_replace_bootstrap "$desired" "$desired"
+        can_replace_bootstrap "$SSH_BIN -F $(ssh_path "$MANAGED_SSH")" "$desired"
+        reject can_replace_bootstrap custom-command "$desired"
+        SSH_ROOT="$CASE_ROOT/ssh"
+        reject windows_user_ssh
+    )
     export TEST_EXPECTED_CONFIG=$MANAGED_SSH
     git -C "$CASE_ROOT" ls-remote ssh://git@192.168.51.51:2222/o/r.git | grep refs/heads/main
 }

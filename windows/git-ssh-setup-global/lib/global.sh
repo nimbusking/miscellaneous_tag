@@ -154,24 +154,40 @@ assert_no_fallback() {
     fi
 }
 
+bootstrap_ssh_command() {
+    if [[ -n "$WINDOWS_USER_SSH" ]]; then
+        if [[ $WINDOWS_USER_SSH =~ ^[a-zA-Z0-9:/._-]+$ ]]; then printf '%s\n' "$WINDOWS_USER_SSH"
+        else quote_sh "$WINDOWS_USER_SSH"; fi
+    else
+        printf '%s -F %s\n' "$(quote_sh "$(ssh_path "$SSH_BIN")")" "$(quote_sh "$(ssh_path "$MANAGED_SSH")")"
+    fi
+}
+
+can_replace_bootstrap() {
+    local existing=$1 desired=$2
+    case "$existing" in ''|*"$(ssh_path "$MANAGED_SSH")"*) return 0 ;; esac
+    [[ -n "$WINDOWS_USER_SSH" ]] || return 1
+    [[ $existing == "$desired" ]] || [[ "$existing" -ef "$WINDOWS_USER_SSH" ]]
+}
+
 activate_candidate() {
     local id=$ALIAS platform=$PLATFORM file include_path found=no value
     global_storage && tx_begin || return 1
     for file in "${GLOBAL_FILES[@]}" "$RULES_FILE" "$MANAGED_SSH" "$SSH_ROOT/config" "$SETUP_ROOT/active/$platform.conf" "$IDENTITY_FILE"; do
         tx_snapshot "$file" || { tx_rollback; return 1; }
     done
-    local probe_ssh
+    local probe_ssh existing_ssh bootstrap
+    bootstrap=$(bootstrap_ssh_command) || { tx_rollback; return 1; }
     git init --quiet "$TX_DIR/preflight-probe" || { tx_rollback; return 1; }
     probe_ssh=$(git -C "$TX_DIR/preflight-probe" config --get core.sshCommand 2>/dev/null) || probe_ssh=''
-    [[ -z $probe_ssh || $probe_ssh == *"$(ssh_path "$MANAGED_SSH")"* ]] || {
+    can_replace_bootstrap "$probe_ssh" "$bootstrap" || {
         fail '已有全局/系统自定义 SSH 命令，拒绝自动覆盖，请先确认原认证通道。'; tx_rollback; return 1;
     }
     config_data "$IDENTITY_FILE" user.name "$COMMIT_NAME" && config_data "$IDENTITY_FILE" user.email "$COMMIT_EMAIL" &&
         config_data "$IDENTITY_FILE" core.sshCommand "$SSH_COMMAND" && config_data "$SETUP_ROOT/active/$platform.conf" active.profile "$id" || { tx_rollback; return 1; }
-    local existing_ssh bootstrap
     for file in "${GLOBAL_FILES[@]}"; do
         existing_ssh=$(config_data "$file" --get core.sshCommand 2>/dev/null) || existing_ssh=''
-        [[ -z $existing_ssh || $existing_ssh == *"$(ssh_path "$MANAGED_SSH")"* ]] || {
+        can_replace_bootstrap "$existing_ssh" "$bootstrap" || {
             fail '存在自定义全局 core.sshCommand，拒绝自动替换；请先人工确认该 SSH 通道。'; tx_rollback; return 1;
         }
     done
@@ -179,7 +195,6 @@ activate_candidate() {
     mkdir -p "$(dirname "$GLOBAL_FILE")" || { tx_rollback; return 1; }
     for file in "${GLOBAL_FILES[@]}"; do unset_direct_identity "$file" || { tx_rollback; return 1; }; done
     config_data "$GLOBAL_FILE" user.useConfigOnly true || { tx_rollback; return 1; }
-    bootstrap="$(quote_sh "$(ssh_path "$SSH_BIN")") -F $(quote_sh "$(ssh_path "$MANAGED_SSH")")"
     config_data "$GLOBAL_FILE" core.sshCommand "$bootstrap" || { tx_rollback; return 1; }
     include_path=$(ssh_path "$RULES_FILE")
     # Always place our managed include after the bootstrap and any existing
