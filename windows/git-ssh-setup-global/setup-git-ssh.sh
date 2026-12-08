@@ -24,7 +24,7 @@ configure_inner() {
     if [[ -n ${GIT_SSH_COMMAND:-}${GIT_SSH:-}${GIT_AUTHOR_NAME:-}${GIT_AUTHOR_EMAIL:-}${GIT_COMMITTER_NAME:-}${GIT_COMMITTER_EMAIL:-} ]]; then
         fail '当前环境有 SSH 或作者身份覆盖变量。为验证普通 Git 行为，请在新会话自行清除这些覆盖变量后再运行；脚本不修改父 shell。'; return 1
     fi
-    if [[ $PLATFORM == github ]]; then default_host=github.com; default_port=22
+    if [[ $PLATFORM == github ]]; then default_host=github.com; default_port=443
     else default_host=192.168.51.51; default_port=2222; fi
     while :; do ask 'SSH 主机' "$default_host" || return 0; HOST=${REPLY,,}; valid_host "$HOST" && break; done
     while :; do ask 'SSH 端口' "$default_port" || return 0; PORT=$REPLY; valid_port "$PORT" && break; done

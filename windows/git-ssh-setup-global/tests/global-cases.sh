@@ -324,6 +324,11 @@ main_github() {
     server; TEST_AUTH_MODE=github
     printf '1\n\n\n\nMain A\na@example.invalid\n1\n\ny\ngit@github.com:o/r.git\n\n0\n' | bash "$APP_DIR/setup-git-ssh.sh" > "$CASE_ROOT/main.log" 2>&1
     grep '完整配置完成' "$CASE_ROOT/main.log"
+    local config
+    for config in "$GIT_SSH_SETUP_HOME"/ssh/*.conf "$GIT_SSH_SETUP_HOME/managed-ssh.conf"; do
+        grep -Fx '    HostName ssh.github.com' "$config"
+        grep -Fx '    Port 443' "$config"
+    done
     new_repo "$CASE_ROOT/future" https://github.com/o/r.git
     identity_is "$CASE_ROOT/future" 'Main A' a@example.invalid
 }

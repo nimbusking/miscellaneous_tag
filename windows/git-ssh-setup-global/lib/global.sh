@@ -82,7 +82,7 @@ emit_ssh_host() {
     load_profile "$id" yes || return 1
     if [[ $direct == yes ]]; then printf 'Host %s %s\n' "$HOST" "$ALIAS"
     else printf 'Host %s\n' "$ALIAS"; fi
-    printf '    HostName %s\n    User %s\n    Port %s\n' "$HOST" "$SSH_USER" "$PORT"
+    emit_ssh_endpoint
     printf '    IdentityFile "%s"\n    IdentitiesOnly yes\n    StrictHostKeyChecking ask\n' "$(ssh_path "$KEY_PATH")"
     printf '    UserKnownHostsFile "%s"\n    ConnectTimeout 15\n' "$(ssh_path "$SSH_ROOT/known_hosts")"
 }

@@ -118,13 +118,21 @@ generate_key() {
     chmod 600 "$KEY_PATH" && chmod 644 "$KEY_PATH.pub"
 }
 
+emit_ssh_endpoint() {
+    local hostname=$HOST
+    if [[ $PLATFORM == github && $HOST == github.com && $PORT == 443 ]]; then
+        hostname=ssh.github.com
+    fi
+    printf '    HostName %s\n    User %s\n    Port %s\n' "$hostname" "$SSH_USER" "$PORT"
+}
+
 write_profile() {
     PROFILE_SSH_CONFIG="$SETUP_ROOT/ssh/$ALIAS.conf"
     PROFILE="$SETUP_ROOT/profiles/$ALIAS.conf"
     [[ ! -e $PROFILE && ! -e $PROFILE_SSH_CONFIG ]] || { fail '配置 ID 冲突。'; return 1; }
     {
         printf 'Host %s %s\n' "$ALIAS" "$HOST"
-        printf '    HostName %s\n    User %s\n    Port %s\n' "$HOST" "$SSH_USER" "$PORT"
+        emit_ssh_endpoint
         printf '    IdentityFile "%s"\n' "$(ssh_path "$KEY_PATH")"
         printf '    UserKnownHostsFile "%s"\n' "$(ssh_path "$SSH_ROOT/known_hosts")"
         printf '    IdentitiesOnly yes\n    StrictHostKeyChecking ask\n    ConnectTimeout 15\n'
